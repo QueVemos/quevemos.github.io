@@ -34,6 +34,36 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
 <nav><a href="privacidad.html">Privacidad</a><a href="terminos.html">Términos</a><a href="eliminar-cuenta.html">Eliminar cuenta</a></nav>
 </header>
 
+<div id="auth-msg" class="card" style="display:none"></div>
+<script>
+(function () {
+  var h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  var q = new URLSearchParams(location.search);
+  var box = document.getElementById('auth-msg');
+  // Sin innerHTML: el hash lo controla quien arma el link → solo textContent/setAttribute.
+  function show(title, text, link) {
+    var a = document.createElement('a');
+    a.textContent = title;
+    if (link) a.setAttribute('href', link);
+    var p = document.createElement('p');
+    p.textContent = text;
+    box.replaceChildren(a, p);
+    box.style.display = 'block';
+  }
+  var err = h.get('error_description') || q.get('error_description');
+  var type = h.get('type') || q.get('type');
+  if (err) {
+    show('El link venció o ya se usó', 'Pedí uno nuevo desde la app (Iniciar sesión → "¿Olvidaste tu contraseña?").');
+  } else if (type === 'recovery') {
+    var deep = 'quevemos://reset-password' + location.hash;
+    show('Abriendo QueVemos…', 'Si no se abre sola, tocá este botón desde el celular donde tenés la app instalada.', deep);
+    location.href = deep;
+  } else if (type) {
+    show('¡Listo! Tu email quedó confirmado', 'Volvé a QueVemos e iniciá sesión.');
+  }
+})();
+</script>
+
 <h1>QueVemos</h1>
 <p>Swipeá · matcheá · mirá. Decidí qué película o serie ver, solo o en grupo.</p>
 <div class="card"><a href="privacidad.html">Política de Privacidad</a><p>Qué datos usamos y para qué.</p></div>
